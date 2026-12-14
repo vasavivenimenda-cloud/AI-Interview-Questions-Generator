@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Prep Studio — Quiz &amp; Interview Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0b21;
+  --text:#f4f3ff;
+  --mut:#b9b6d9;
+  --glass:rgba(255,255,255,.08);
+  --glass-strong:rgba(255,255,255,.12);
+  --line:rgba(255,255,255,.16);
+  --a:#8b7bff;
+  --b:#37d6c5;
+  --c:#ff7ac6;
+  --ok:#2fd18a;
+  --warn:#ffb547;
+  --bad:#ff5d73;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  padding:20px 14px 48px;
+  color:var(--text);
+  font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--bg);
+  overflow-x:hidden;
+  line-height:1.5;
+}
+.aurora{position:fixed;inset:0;z-index:-1;filter:blur(75px);opacity:.7;pointer-events:none}
+.aurora i{position:absolute;border-radius:50%;animation:float 15s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:46vmax;height:46vmax;background:#6a4cff;top:-16%;left:-10%}
+.aurora i:nth-child(2){width:38vmax;height:38vmax;background:#19c3b1;bottom:-16%;right:-8%;animation-delay:-5s}
+.aurora i:nth-child(3){width:28vmax;height:28vmax;background:#ff4fa3;top:38%;left:45%;animation-delay:-9s;opacity:.55}
+@keyframes float{to{transform:translate(7vw,5vh) scale(1.14)}}
+
+.shell{max-width:860px;margin:0 auto}
+
+/* Header & Nav */
+.topbar{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  margin-bottom:18px;padding:12px 16px;
+  background:var(--glass);border:1px solid var(--line);border-radius:20px;
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-badge{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--b),var(--a));color:#0d0b21;font-weight:800;font-size:1.1rem;
+  box-shadow:0 6px 18px rgba(55,214,197,.3);
+}
+.brand-title{font-weight:800;font-size:1.08rem;letter-spacing:-.01em}
+.brand-sub{font-size:.76rem;color:var(--mut)}
+
+.nav-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab-btn{
+  border:1px solid transparent;background:transparent;color:var(--mut);
+  padding:8px 14px;border-radius:12px;font-weight:600;font-size:.88rem;cursor:pointer;transition:.2s;
+}
+.tab-btn:hover{color:var(--text);background:rgba(255,255,255,.07)}
+.tab-btn.active{
+  background:linear-gradient(135deg,rgba(55,214,197,.22),rgba(139,123,255,.26));
+  border-color:rgba(139,123,255,.45);color:var(--text);
+}
+
+.profile-btn{
+  display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--text);
+  font-size:.84rem;font-weight:600;cursor:pointer;transition:.2s;
+}
+.profile-btn:hover{border-color:var(--b);background:rgba(55,214,197,.12)}
+
+/* Main Card */
+.card{
+  padding:26px;background:var(--glass);border:1px solid var(--line);border-radius:24px;
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  box-shadow:0 20px 60px rgba(0,0,0,.35);
+}
+h1{
+  margin:0;text-align:center;font-size:clamp(1.65rem,4.2vw,2.3rem);font-weight:800;letter-spacing:-.02em;
+  background:linear-gradient(90deg,var(--b),var(--a),var(--c));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.sub{text-align:center;color:var(--mut);margin:6px 0 22px;font-size:.95rem}
+
+/* Inputs & Controls */
+.bar{
+  display:flex;gap:8px;padding:6px;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.28);
+}
+.bar input,.input-field,select,textarea{
+  font:inherit;color:var(--text);outline:none;
+}
+#topic{flex:1;min-width:0;border:0;background:transparent;font-size:1rem;padding:10px 12px}
+#topic::placeholder,.input-field::placeholder,textarea::placeholder{color:var(--mut)}
+
+button{font:inherit;cursor:pointer;color:inherit}
+.btn-primary{
+  border:0;border-radius:12px;padding:10px 20px;font-weight:700;color:#0d0b21;
+  background:linear-gradient(135deg,var(--b),var(--a));transition:transform .2s,box-shadow .2s,opacity .2s;
+}
+.btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 22px rgba(139,123,255,.45)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+
+.btn-ghost{
+  border:1px solid var(--line);border-radius:12px;padding:9px 16px;font-weight:600;
+  background:var(--glass);color:var(--text);transition:.2s;
+}
+.btn-ghost:hover:not(:disabled){background:rgba(255,255,255,.16);border-color:var(--a)}
+.btn-danger{
+  border:1px solid rgba(255,93,115,.4);border-radius:12px;padding:8px 14px;font-weight:600;
+  background:rgba(255,93,115,.14);color:#ff9aa8;transition:.2s;
+}
+.btn-danger:hover{background:rgba(255,93,115,.26)}
+
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.lbl{color:var(--mut);font-size:.84rem;font-weight:600;margin-right:4px}
+.chip,.pill{
+  border:1px solid var(--line);background:var(--glass);border-radius:999px;
+  padding:6px 14px;font-size:.86rem;transition:.2s;
+}
+.chip:hover,.pill:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
+.pill.on,.chip.on{
+  background:linear-gradient(135deg,var(--b),var(--a));
+  color:#0d0b21;font-weight:700;border-color:transparent;
+}
+
+/* Grid & Form Elements */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:.82rem;font-weight:600;color:var(--mut)}
+.input-field,select,textarea{
+  width:100%;padding:10px 13px;border-radius:12px;
+  border:1px solid var(--line);background:rgba(0,0,0,.28);font-size:.93rem;
+  transition:border-color .2s;
+}
+.input-field:focus,select:focus,textarea:focus{border-color:var(--b)}
+select option{background:#181436;color:var(--text)}
+textarea{min-height:115px;resize:vertical;line-height:1.5}
+.code-area{font-family:'JetBrains Mono',monospace;font-size:.86rem;min-height:150px}
+
+/* Progress & Timer */
+.hud{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:20px;padding:12px 16px;border-radius:16px;
+  background:rgba(0,0,0,.25);border:1px solid var(--line);
+}
+.hud-badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.badge{
+  padding:4px 11px;border-radius:999px;font-size:.8rem;font-weight:700;
+  background:rgba(255,255,255,.1);border:1px solid var(--line);
+}
+.badge.teal{background:rgba(55,214,197,.18);border-color:rgba(55,214,197,.45);color:var(--b)}
+.badge.violet{background:rgba(139,123,255,.2);border-color:rgba(139,123,255,.45);color:#cfc7ff}
+.badge.warn{background:rgba(255,181,71,.18);border-color:rgba(255,181,71,.45);color:var(--warn)}
+.badge.danger{background:rgba(255,93,115,.22);border-color:rgba(255,93,115,.55);color:#ff9aa8;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.65}}
+
+.progress-track{
+  width:100%;height:7px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:10px;
+}
+.progress-fill{
+  height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,var(--b),var(--a));transition:width .35s ease;
+}
+
+/* Question Cards */
+.q-card{
+  margin-top:18px;padding:22px;border:1px solid var(--line);border-radius:20px;
+  background:rgba(0,0,0,.22);animation:in .35s both;
+}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.q-title{margin:0 0 14px;font-size:1.08rem;font-weight:700;line-height:1.45}
+
+.opt{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  margin:8px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;
+  background:var(--glass);transition:.2s;font-size:.95rem;
+}
+.opt-key{
+  width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex-shrink:0;
+  background:rgba(255,255,255,.1);font-size:.8rem;font-weight:700;color:var(--mut);
+}
+.opt:hover:not(:disabled){transform:translateX(5px);border-color:var(--a);background:rgba(139,123,255,.18)}
+.opt:disabled{cursor:default}
+.opt.correct{background:rgba(47,209,138,.24);border-color:var(--ok);box-shadow:0 0 18px rgba(47,209,138,.3)}
+.opt.correct .opt-key{background:var(--ok);color:#0d0b21}
+.opt.wrong{background:rgba(255,93,115,.24);border-color:var(--bad);animation:shake .35s}
+.opt.wrong .opt-key{background:var(--bad);color:#fff}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.explain-box{
+  margin-top:14px;padding:14px 16px;border-radius:14px;
+  background:rgba(55,214,197,.1);border:1px solid rgba(55,214,197,.35);font-size:.9rem;
+  animation:in .25s both;
+}
+.explain-box strong{color:var(--b)}
+
+/* Coding Problem Box */
+.code-problem{
+  padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.32);border:1px solid var(--line);
+  margin-bottom:14px;font-size:.9rem;
+}
+.code-problem pre{
+  margin:8px 0 0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);
+  font-family:'JetBrains Mono',monospace;font-size:.82rem;overflow-x:auto;white-space:pre-wrap;
+}
+
+/* Evaluation & Summary Report */
+.eval-card{
+  margin-top:16px;padding:18px;border-radius:18px;
+  background:rgba(139,123,255,.1);border:1px solid rgba(139,123,255,.35);animation:in .3s both;
+}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.kpi{
+  padding:14px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--line);text-align:center;
+}
+.kpi-val{font-size:1.55rem;font-weight:800;color:var(--b)}
+.kpi-lbl{font-size:.78rem;color:var(--mut);margin-top:2px}
+
+.tag-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag-ok{padding:4px 10px;border-radius:999px;font-size:.78rem;background:rgba(47,209,138,.2);border:1px solid rgba(47,209,138,.45);color:#8ff3c4}
+.tag-miss{padding:4px 10px;border-radius:999px;font-size:.78rem;background:rgba(255,181,71,.18);border:1px solid rgba(255,181,71,.45);color:#ffd28a}
+
+/* History Items */
+.hist-item{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
+  padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.24);border:1px solid var(--line);margin-top:10px;
+}
+.hist-meta{font-size:.82rem;color:var(--mut);margin-top:3px}
+
+/* Modal & Toast */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(7,5,18,.72);backdrop-filter:blur(8px);
+  display:none;place-items:center;padding:16px;z-index:50;
+}
+.modal-backdrop.open{display:grid}
+.modal{
+  width:100%;max-width:460px;padding:24px;border-radius:22px;
+  background:#161233;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.55);
+}
+.modal h2{margin:0 0 6px;font-size:1.25rem}
+.toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);
+  padding:10px 18px;border-radius:999px;background:#1d1842;border:1px solid var(--b);
+  color:var(--text);font-size:.88rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:60;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.hidden{display:none!important}
+.status-msg{min-height:1.3em;margin:14px 0 0;color:var(--b);text-align:center;font-size:.92rem}
+.actions-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">⚡</div>
+      <div>
+        <div class="brand-title">AI Prep Studio</div>
+        <div class="brand-sub">Quiz Generator &amp; Mock Interview</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="App Modes">
+      <button class="tab-btn active" data-tab="quiz">✨ Quick Quiz</button>
+      <button class="tab-btn" data-tab="interview">🎤 Interview Prep</button>
+      <button class="tab-btn" data-tab="history">📊 History</button>
+    </nav>
+
+    <button class="profile-btn" id="openProfileBtn" type="button">
+      <span>👤</span>
+      <span id="profileChipName">Guest Profile</span>
+    </button>
+  </header>
+
+  <!-- TAB 1: QUICK QUIZ -->
+  <section class="card" id="tab-quiz">
+    <h1>✨ AI Quiz Generator</h1>
+    <p class="sub">Pick any topic, difficulty, and timer. Test your knowledge with instant explanations.</p>
+
+    <div class="bar">
+      <input id="topic" placeholder="Type a topic, e.g. Python, Black holes, React" autocomplete="off">
+      <button class="btn-primary" id="generateQuizBtn" type="button">Generate ⚡</button>
+    </div>
+
+    <div class="row" id="quizChips">
+      <span class="lbl">Try:</span>
+      <button class="chip" type="button" data-topic="Python">🐍 Python</button>
+      <button class="chip" type="button" data-topic="Web Development">🌐 Web Dev</button>
+      <button class="chip" type="button" data-topic="Space">🚀 Space</button>
+      <button class="chip" type="button" data-topic="Geography">🌍 Geography</button>
+      <button class="chip" type="button" data-topic="Movies">🎬 Movies</button>
+      <button class="chip" type="button" data-topic="AI & ML">🧠 AI &amp; ML</button>
+    </div>
+
+    <div class="row">
+      <span class="lbl">Questions:</span>
+      <button class="pill" type="button" data-qcount="3">3</button>
+      <button class="pill on" type="button" data-qcount="5">5</button>
+      <button class="pill" type="button" data-qcount="10">10</button>
+
+      <span class="lbl" style="margin-left:10px">Difficulty:</span>
+      <button class="pill" type="button" data-qdiff="Easy">Easy</button>
+      <button class="pill on" type="button" data-qdiff="Medium">Medium</button>
+      <button class="pill" type="button" data-qdiff="Hard">Hard</button>
+
+      <span class="lbl" style="margin-left:10px">Timer:</span>
+      <button class="pill on" type="button" data-qtimer="0">Off</button>
+      <button class="pill" type="button" data-qtimer="30">30s</button>
+      <button class="pill" type="button" data-qtimer="60">60s</button>
+    </div>
+
+    <p class="status-msg" id="quizStatus"></p>
+    <div id="quizStage"></div>
+  </section>
+
+  <!-- TAB 2: INTERVIEW PREP -->
+  <section class="card hidden" id="tab-interview">
+    <h1>🎤 AI Interview Prep</h1>
+    <p class="sub">Personalized technical, coding, HR &amp; scenario mock interviews with instant evaluation.</p>
+
+    <div id="interviewSetup">
+      <div class="grid-2">
+        <div class="field">
+          <label for="ivRole">Target Job Role</label>
+          <select id="ivRole">
+            <option value="Python Developer">Python Developer</option>
+            <option value="Web Developer">Web Developer</option>
+            <option value="Java Developer">Java Developer</option>
+            <option value="Data Analyst">Data Analyst</option>
+            <option value="AI/ML Engineer">AI/ML Engineer</option>
+            <option value="Software Engineer">Software Engineer</option>
+            <option value="Android Developer">Android Developer</option>
+            <option value="Cybersecurity Analyst">Cybersecurity Analyst</option>
+            <option value="Student / Fresher">Student / Fresher</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="ivType">Interview Type</label>
+          <select id="ivType">
+            <option value="Mixed">Mixed Interview</option>
+            <option value="Technical">Technical Interview</option>
+            <option value="Coding">Coding Interview</option>
+            <option value="HR">HR &amp; Behavioral</option>
+            <option value="Scenario">Scenario-Based</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="ivExp">Experience Level</label>
+          <select id="ivExp">
+            <option value="Fresher (0-1 yrs)">Fresher (0-1 yrs)</option>
+            <option value="Junior (1-3 yrs)">Junior (1-3 yrs)</option>
+            <option value="Mid-Level (3-5 yrs)">Mid-Level (3-5 yrs)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="ivLang">Preferred Coding Language</label>
+          <select id="ivLang">
+            <option value="Python">Python</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="Java">Java</option>
+            <option value="C++">C++</option>
+            <option value="C">C</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:16px">
+        <span class="lbl">Skills Focus:</span>
+        <button class="chip on" type="button" data-skill="DSA">DSA</button>
+        <button class="chip on" type="button" data-skill="OOP">OOP</button>
+        <button class="chip" type="button" data-skill="SQL">SQL</button>
+        <button class="chip" type="button" data-skill="REST APIs">REST APIs</button>
+        <button class="chip" type="button" data-skill="System Design">System Design</button>
+        <button class="chip" type="button" data-skill="Problem Solving">Problem Solving</button>
+      </div>
+
+      <div class="row">
+        <span class="lbl">Difficulty:</span>
+        <button class="pill" type="button" data-idiff="Easy">Easy</button>
+        <button class="pill on" type="button" data-idiff="Medium">Medium</button>
+        <button class="pill" type="button" data-idiff="Hard">Hard</button>
+
+        <span class="lbl" style="margin-left:10px">Questions:</span>
+        <button class="pill on" type="button" data-icount="3">3</button>
+        <button class="pill" type="button" data-icount="5">5</button>
+        <button class="pill" type="button" data-icount="8">8</button>
+      </div>
+
+      <div class="actions-row" style="margin-top:20px">
+        <span class="lbl" id="ivSummaryHint">Ready: Python Developer • Mixed • 3 questions</span>
+        <button class="btn-primary" id="startInterviewBtn" type="button">Start Mock Interview 🚀</button>
+      </div>
+    </div>
+
+    <div id="interviewStage" class="hidden"></div>
+  </section>
+
+  <!-- TAB 3: HISTORY & ANALYTICS -->
+  <section class="card hidden" id="tab-history">
+    <h1>📊 Performance &amp; History</h1>
+    <p class="sub">Track your quiz accuracy, mock interview scores, and improvement areas.</p>
+
+    <div class="kpi-grid" id="historyKpis"></div>
+
+    <div class="actions-row" style="margin-top:10px">
+      <div class="row" style="margin-top:0">
+        <button class="pill on" type="button" data-hfilter="all">All</button>
+        <button class="pill" type="button" data-hfilter="quiz">Quizzes</button>
+        <button class="pill" type="button" data-hfilter="interview">Interviews</button>
+      </div>
+      <button class="btn-danger" id="clearHistoryBtn" type="button">Clear History</button>
+    </div>
+
+    <div id="historyList" style="margin-top:14px"></div>
+  </section>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-backdrop" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+  <div class="modal">
+    <h2 id="profileModalTitle">👤 Candidate Profile</h2>
+    <p class="sub" style="text-align:left;margin:4px 0 16px">Your profile personalizes default interview roles and reports.</p>
+    <div class="field">
+      <label for="profName">Full Name</label>
+      <input class="input-field" id="profName" placeholder="e.g. Vasavi">
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label for="profEdu">Education / Degree</label>
+      <input class="input-field" id="profEdu" placeholder="e.g. B.Tech CSE">
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label for="profRole">Default Target Role</label>
+      <select id="profRole">
+        <option value="Python Developer">Python Developer</option>
+        <option value="Web Developer">Web Developer</option>
+        <option value="Java Developer">Java Developer</option>
+        <option value="Data Analyst">Data Analyst</option>
+        <option value="AI/ML Engineer">AI/ML Engineer</option>
+        <option value="Software Engineer">Software Engineer</option>
+        <option value="Student / Fresher">Student / Fresher</option>
+      </select>
+    </div>
+    <div class="actions-row" style="margin-top:18px">
+      <button class="btn-ghost" id="closeProfileBtn" type="button">Cancel</button>
+      <button class="btn-primary" id="saveProfileBtn" type="button">Save Profile</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLEAR HISTORY CONFIRM MODAL -->
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2>Clear All History?</h2>
+    <p class="sub" style="text-align:left;margin:6px 0 18px">This removes all saved quiz and mock interview sessions from this browser.</p>
+    <div class="actions-row">
+      <button class="btn-ghost" id="cancelClearBtn" type="button">Keep History</button>
+      <button class="btn-danger" id="confirmClearBtn" type="button">Yes, Clear All</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // ---------------- Safe Storage ----------------
+  const store = {
+    get(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v ? JSON.parse(v) : fallback;
+      } catch { return fallback; }
+    },
+    set(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._tid);
+    showToast._tid = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // ---------------- State ----------------
+  const state = {
+    profile: store.get('aips_profile', { name: 'Guest', edu: 'B.Tech CSE', role: 'Python Developer' }),
+    history: store.get('aips_history', []),
+    historyFilter: 'all',
+    quiz: {
+      count: 5,
+      diff: 'Medium',
+      timerSec: 0,
+      questions: [],
+      idx: 0,
+      score: 0,
+      answered: false,
+      timerId: null,
+      timeLeft: 0,
+      totalElapsed: 0,
+      topic: ''
+    },
+    interview: {
+      diff: 'Medium',
+      count: 3,
+      skills: new Set(['DSA', 'OOP']),
+      questions: [],
+      idx: 0,
+      results: [],
+      currentEval: null,
+      role: 'Python Developer',
+      type: 'Mixed',
+      lang: 'Python'
+    }
+  };
+
+  // ---------------- Curated Question Banks ----------------
+  const QUIZ_BANK = {
+    python: [
+      { d: 'Easy', q: 'Which keyword defines a function in Python?', opts: ['func', 'def', 'function', 'lambda'], ans: 1, exp: '`def` is the standard keyword to declare a named function in Python, while `lambda` creates anonymous single-expression functions.' },
+      { d: 'Easy', q: 'What data type is returned by `type([1, 2, 3])`?', opts: ['tuple', 'dict', 'list', 'set'], ans: 2, exp: 'Square brackets `[]` create a mutable `list` object in Python.' },
+      { d: 'Easy', q: 'Which built-in function returns the number of items in a sequence?', opts: ['count()', 'size()', 'len()', 'length()'], ans: 2, exp: '`len()` works on lists, strings, tuples, dicts, and sets to return item count in O(1) time.' },
+      { d: 'Medium', q: 'What is the output of `bool([])` in Python?', opts: ['True', 'False', 'None', 'TypeError'], ans: 1, exp: 'Empty sequences (`[]`, `""`, `{}`) are falsy in Python, so `bool([])` evaluates to `False`.' },
+      { d: 'Medium', q: 'Which data structure in Python guarantees unique elements and O(1) average lookup?', opts: ['list', 'tuple', 'set', 'deque'], ans: 2, exp: 'A `set` uses a hash table internally, enforcing uniqueness and O(1) average membership checks.' },
+      { d: 'Medium', q: 'What does `*args` allow a Python function to accept?', opts: ['Keyword arguments as dict', 'Variable positional arguments as tuple', 'Only integer arguments', 'Pointer references'], ans: 1, exp: '`*args` collects any extra positional arguments passed to a function into a `tuple`.' },
+      { d: 'Hard', q: 'What does the Global Interpreter Lock (GIL) in CPython primarily affect?', opts: ['Multi-process memory', 'CPU-bound multi-threading', 'Asyncio event loops', 'File I/O speed'], ans: 1, exp: 'The GIL ensures only one thread executes Python bytecode at a time, limiting CPU-bound threads (whereas `multiprocessing` bypasses it).' },
+      { d: 'Hard', q: 'Which dunder method makes a Python object usable as a context manager with `with`?', opts: ['__call__ and __del__', '__enter__ and __exit__', '__iter__ and __next__', '__get__ and __set__'], ans: 1, exp: 'Context managers implement the `__enter__` and `__exit__` protocol for deterministic setup and cleanup.' },
+      { d: 'Hard', q: 'What is the time complexity of inserting an element at index 0 of a Python `list`?', opts: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'], ans: 2, exp: 'Python lists are dynamic arrays; inserting at index 0 requires shifting all `n` existing elements right.' },
+      { d: 'Medium', q: 'Which module provides `defaultdict` and `Counter` in Python?', opts: ['itertools', 'functools', 'collections', 'operator'], ans: 2, exp: 'The `collections` standard library module provides specialized container datatypes including `Counter` and `defaultdict`.' }
+    ],
+    'web development': [
+      { d: 'Easy', q: 'Which HTML tag is used to create a hyperlink?', opts: ['<link>', '<a>', '<href>', '<nav>'], ans: 1, exp: 'The `<a>` (anchor) tag with an `href` attribute defines clickable hyperlinks.' },
+      { d: 'Easy', q: 'Which CSS property controls the space inside an element’s border?', opts: ['margin', 'padding', 'gap', 'outline'], ans: 1, exp: '`padding` adds space between content and border, whereas `margin` adds space outside the border.' },
+      { d: 'Medium', q: 'Which HTTP status code indicates a resource was successfully created?', opts: ['200', '201', '204', '301'], ans: 1, exp: '`201 Created` confirms a request succeeded and resulted in a new resource.' },
+      { d: 'Medium', q: 'In JavaScript, what does `event.preventDefault()` do?', opts: ['Stops event bubbling', 'Cancels the browser’s default action', 'Removes the event listener', 'Reloads the DOM'], ans: 1, exp: '`preventDefault()` prevents default behavior (like form submission page reload) while `stopPropagation()` stops bubbling.' },
+      { d: 'Medium', q: 'Which CSS layout system is specifically designed for 2D rows AND columns?', opts: ['Flexbox', 'CSS Grid', 'Float', 'Inline-block'], ans: 1, exp: 'CSS Grid handles two-dimensional layouts (rows + columns simultaneously), while Flexbox is 1D.' },
+      { d: 'Hard', q: 'What is the purpose of a CORS preflight `OPTIONS` request?', opts: ['Compress JSON payloads', 'Verify server allows cross-origin method/headers', 'Cache static assets', 'Encrypt JWT tokens'], ans: 1, exp: 'Browsers send an `OPTIONS` preflight check before non-simple cross-origin requests to confirm `Access-Control-Allow-*` headers.' },
+      { d: 'Hard', q: 'Which storage mechanism is automatically sent with every same-origin HTTP request?', opts: ['localStorage', 'sessionStorage', 'Cookies', 'IndexedDB'], ans: 2, exp: 'HTTP cookies are attached in the `Cookie` request header automatically, unlike Web Storage APIs.' },
+      { d: 'Easy', q: 'Which JavaScript keyword declares a block-scoped variable that cannot be reassigned?', opts: ['var', 'let', 'const', 'static'], ans: 2, exp: '`const` is block-scoped and prevents reassignment of the binding.' }
+    ],
+    space: [
+      { d: 'Easy', q: 'Which planet in our solar system has the most prominent ring system?', opts: ['Jupiter', 'Saturn', 'Uranus', 'Neptune'], ans: 1, exp: 'Saturn’s rings are the brightest and widest, composed mostly of water ice and rocky debris.' },
+      { d: 'Easy', q: 'What is the closest star to Earth after the Sun?', opts: ['Sirius', 'Betelgeuse', 'Proxima Centauri', 'Vega'], ans: 2, exp: 'Proxima Centauri lies about 4.24 light-years away in the Alpha Centauri system.' },
+      { d: 'Medium', q: 'What boundary around a black hole marks the point of no return for light?', opts: ['Photon sphere', 'Event horizon', 'Accretion disk', 'Roche limit'], ans: 1, exp: 'Inside the event horizon, escape velocity exceeds the speed of light.' },
+      { d: 'Medium', q: 'Which spacecraft was the first to enter interstellar space?', opts: ['Pioneer 10', 'Voyager 1', 'New Horizons', 'Cassini'], ans: 1, exp: 'Voyager 1 crossed the heliopause into interstellar space in August 2012.' },
+      { d: 'Hard', q: 'What phenomenon causes light from distant galaxies to shift toward longer wavelengths?', opts: ['Gravitational lensing', 'Cosmological redshift', 'Compton scattering', 'Parallax'], ans: 1, exp: 'The expansion of space stretches light waves as they travel, producing cosmological redshift.' },
+      { d: 'Hard', q: 'Which telescope operates primarily in the infrared spectrum at the Sun-Earth L2 point?', opts: ['Hubble', 'Chandra', 'James Webb (JWST)', 'Kepler'], ans: 2, exp: 'JWST orbits L2 ~1.5 million km from Earth to observe faint infrared light from the early universe.' }
+    ],
+    geography: [
+      { d: 'Easy', q: 'Which is the longest river in South America?', opts: ['Orinoco', 'Paraná', 'Amazon', 'São Francisco'], ans: 2, exp: 'The Amazon River carries the largest water volume on Earth and stretches ~6,400 km across South America.' },
+      { d: 'Easy', q: 'Which country has the largest population in the world as of 2026?', opts: ['China', 'India', 'United States', 'Indonesia'], ans: 1, exp: 'India surpassed China in 2023 to become the world’s most populous nation.' },
+      { d: 'Medium', q: 'Which strait separates Asia from North America?', opts: ['Strait of Malacca', 'Bering Strait', 'Strait of Gibraltar', 'Bosporus'], ans: 1, exp: 'The Bering Strait separates Russia and Alaska by roughly 85 km.' },
+      { d: 'Medium', q: 'What is the capital city of Australia?', opts: ['Sydney', 'Melbourne', 'Canberra', 'Perth'], ans: 2, exp: 'Canberra was chosen as a planned capital in 1908 as a compromise between Sydney and Melbourne.' },
+      { d: 'Hard', q: 'Which African country is completely landlocked within South Africa?', opts: ['Eswatini', 'Lesotho', 'Botswana', 'Malawi'], ans: 1, exp: 'Lesotho is an enclave completely surrounded by South Africa.' }
+    ],
+    movies: [
+      { d: 'Easy', q: 'Who directed the sci-fi film "Inception" (2010)?', opts: ['Denis Villeneuve', 'Christopher Nolan', 'Ridley Scott', 'James Cameron'], ans: 1, exp: 'Christopher Nolan wrote and directed Inception.' },
+      { d: 'Medium', q: 'Which 2019 South Korean film became the first non-English language Best Picture Oscar winner?', opts: ['Oldboy', 'Minari', 'Parasite', 'Train to Busan'], ans: 2, exp: 'Bong Joon-ho’s Parasite won 4 Academy Awards including Best Picture.' },
+      { d: 'Medium', q: 'In "The Matrix", what color pill does Neo take to learn the truth?', opts: ['Blue', 'Red', 'Green', 'Silver'], ans: 1, exp: 'Morpheus offers the red pill to wake up from the simulated reality.' },
+      { d: 'Hard', q: 'Which composer scored both "Interstellar" and "Dune: Part One"?', opts: ['John Williams', 'Ludwig Göransson', 'Hans Zimmer', 'Howard Shore'], ans: 2, exp: 'Hans Zimmer created the iconic scores for both Interstellar and Dune.' }
+    ],
+    'ai & ml': [
+      { d: 'Easy', q: 'What type of learning uses labeled input-output pairs to train a model?', opts: ['Unsupervised learning', 'Supervised learning', 'Reinforcement learning', 'Clustering'], ans: 1, exp: 'Supervised learning trains on labeled examples to predict outputs for new inputs.' },
+      { d: 'Medium', q: 'Which mechanism allows Transformers to weigh the importance of different tokens in a sequence?', opts: ['Max Pooling', 'Self-Attention', 'Batch Normalization', 'Dropout'], ans: 1, exp: 'Self-attention computes pairwise relevance scores across all tokens in parallel.' },
+      { d: 'Medium', q: 'What problem occurs when a model memorizes training data and performs poorly on unseen data?', opts: ['Underfitting', 'Overfitting', 'Vanishing gradient', 'Quantization'], ans: 1, exp: 'Overfitting happens when a model captures noise in training data instead of generalizable patterns.' },
+      { d: 'Hard', q: 'In RAG (Retrieval-Augmented Generation), what is the primary role of a vector database?', opts: ['Train model weights', 'Store and retrieve semantically similar document chunks', 'Replace the tokenizer', 'Compile CUDA kernels'], ans: 1, exp: 'Vector databases index embeddings so relevant context chunks can be retrieved via similarity search at query time.' }
+    ]
+  };
+
+  function generateQuizQuestions(topic, count, diff) {
+    const clean = (topic || 'General Tech').trim();
+    const key = clean.toLowerCase();
+    let pool = [];
+    for (const [k, list] of Object.entries(QUIZ_BANK)) {
+      if (key.includes(k) || k.includes(key)) pool = pool.concat(list);
+    }
+    if (pool.length === 0) {
+      // Dynamic smart synthesis for any custom topic
+      const templates = [
+        { q: `Which foundational concept is most essential when starting with ${clean}?`, opts: [`Core principles & terminology of ${clean}`, 'Ignoring documentation completely', 'Skipping validation & testing', 'Hardcoding all outputs'], ans: 0, exp: `Mastering core principles and terminology builds the mental model needed for advanced ${clean} work.` },
+        { q: `What is considered a best practice when applying ${clean} in real-world projects?`, opts: ['Iterative testing and clear documentation', 'Avoiding peer review', 'Using unverified assumptions', 'Duplicating logic everywhere'], ans: 0, exp: `Iterative testing and clear documentation improve reliability and maintainability in ${clean}.` },
+        { q: `In ${clean}, what helps prevent common errors at scale?`, opts: ['Structured validation and modular design', 'Removing all error handling', 'Manual guesswork only', 'Ignoring edge cases'], ans: 0, exp: `Modular design and edge-case validation keep ${clean} workflows predictable as complexity grows.` },
+        { q: `When troubleshooting an unexpected issue in ${clean}, what should you check first?`, opts: ['Reproduce the issue with minimal inputs and inspect logs', 'Rewrite everything from scratch immediately', 'Ignore error messages', 'Change random settings'], ans: 0, exp: `Isolating a minimal reproducible case and checking logs pinpoints root causes fastest.` },
+        { q: `Which metric best evaluates quality in ${clean}?`, opts: ['Accuracy, efficiency, and consistency', 'Line count alone', 'Number of colors used', 'File size only'], ans: 0, exp: `Real-world ${clean} quality balances correctness, performance, and consistency.` },
+        { q: `Why is continuous learning important in ${clean}?`, opts: ['Tools, standards, and techniques evolve rapidly', 'Fundamentals change every hour', 'Old methods always stop compiling', 'Documentation is never written'], ans: 0, exp: `Staying updated on modern standards in ${clean} helps you choose better patterns.` }
+      ];
+      pool = templates;
+    }
+
+    // Prioritize matching difficulty, then fill from remaining pool
+    const matching = pool.filter(x => x.d === diff);
+    const others = pool.filter(x => x.d !== diff);
+    const ordered = [...matching, ...others];
+
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const item = ordered[i % ordered.length];
+      out.push({
+        q: i >= ordered.length ? `[Practice #${i + 1}] ${item.q}` : item.q,
+        opts: item.opts,
+        ans: item.ans,
+        exp: item.exp,
+        d: item.d || diff
+      });
+    }
+    return out;
+  }
+
+  // ---------------- Interview Question Bank ----------------
+  const INTERVIEW_BANK = [
+    {
+      role: 'Python Developer', type: 'Technical', diff: 'Medium',
+      q: 'Explain the difference between a list, a tuple, and a generator in Python. When would you choose a generator over a list?',
+      keywords: ['mutable', 'immutable', 'lazy', 'memory', 'yield', 'iterator', 'o(1)', 'large'],
+      ideal: 'Lists are mutable dynamic arrays, tuples are immutable sequences (hashable if elements are hashable), and generators produce items lazily one at a time using `yield`. Choose a generator when processing large datasets or streams to keep memory usage O(1) instead of materializing the full list in RAM.'
+    },
+    {
+      role: 'Python Developer', type: 'Coding', diff: 'Medium',
+      q: 'Two Sum: Given an array of integers `nums` and an integer `target`, return indices of the two numbers that add up to `target` in O(n) time.',
+      problem: 'Input: nums = [2, 7, 11, 15], target = 9\nOutput: [0, 1]\nConstraints: 2 <= nums.length <= 10^4, exactly one valid solution.',
+      keywords: ['hash', 'dict', 'map', 'complement', 'o(n)', 'lookup', 'enumerate'],
+      ideal: 'Use a hash map (`seen = {}`). Iterate with index `i` and value `num`: compute `need = target - num`. If `need` is in `seen`, return `[seen[need], i]`; otherwise store `seen[num] = i`. Time: O(n), Space: O(n).'
+    },
+    {
+      role: 'Web Developer', type: 'Technical', diff: 'Medium',
+      q: 'How does the browser Event Loop handle synchronous code, microtasks (Promises), and macrotasks (setTimeout)?',
+      keywords: ['call stack', 'microtask', 'macrotask', 'promise', 'queue', 'settimeout', 'event loop'],
+      ideal: 'JavaScript executes synchronous code on the Call Stack first. Once the stack is empty, the Event Loop drains the entire Microtask Queue (Promises, queueMicrotask) before picking the next single task from the Macrotask Queue (setTimeout, I/O).'
+    },
+    {
+      role: 'Web Developer', type: 'Coding', diff: 'Easy',
+      q: 'Implement a `debounce(fn, delay)` function that delays invoking `fn` until after `delay` milliseconds have elapsed since the last call.',
+      problem: 'Input: debounce(searchApi, 300)\nBehavior: Rapid calls within 300ms reset the timer; only the final call fires after 300ms.',
+      keywords: ['settimeout', 'cleartimeout', 'closure', 'timer', 'apply', 'args'],
+      ideal: 'Store `let timerId` in a closure. On each call, run `clearTimeout(timerId)`, then set `timerId = setTimeout(() => fn.apply(this, args), delay)`.'
+    },
+    {
+      role: 'Data Analyst', type: 'Technical', diff: 'Medium',
+      q: 'What is the difference between `WHERE` and `HAVING` in SQL, and how do `INNER JOIN` vs `LEFT JOIN` differ?',
+      keywords: ['group by', 'aggregate', 'filter', 'null', 'matching', 'rows', 'having'],
+      ideal: '`WHERE` filters individual rows before grouping, whereas `HAVING` filters aggregated groups after `GROUP BY`. `INNER JOIN` returns only matching rows from both tables, while `LEFT JOIN` keeps all rows from the left table and fills unmatched right columns with `NULL`.'
+    },
+    {
+      role: 'AI/ML Engineer', type: 'Technical', diff: 'Hard',
+      q: 'How do you diagnose and fix overfitting in a machine learning model? Mention at least three concrete techniques.',
+      keywords: ['validation', 'regularization', 'dropout', 'cross-validation', 'data', 'early stopping', 'l1', 'l2'],
+      ideal: 'Overfitting shows low training error but high validation error. Fix it using: (1) L1/L2 regularization or Dropout, (2) Early stopping on validation loss, (3) More training data or data augmentation, (4) K-fold cross-validation, or (5) Simplifying model capacity.'
+    },
+    {
+      role: 'Software Engineer', type: 'Scenario', diff: 'Medium',
+      q: 'Your API endpoint suddenly spikes from 120ms to 4.5s latency under peak traffic. Walk through your step-by-step debugging and mitigation plan.',
+      keywords: ['logs', 'metrics', 'database', 'index', 'cache', 'n+1', 'profiling', 'rollback', 'rate limit'],
+      ideal: '1) Check dashboards/APM for DB vs CPU vs downstream bottlenecks. 2) Inspect slow SQL queries (missing indexes, N+1 queries, connection pool exhaustion). 3) Mitigate immediately via caching (Redis), read replicas, or rate limiting. 4) Add load tests and alerts.'
+    },
+    {
+      role: 'All', type: 'HR', diff: 'Easy',
+      q: 'Tell me about a challenging bug or project obstacle you faced. How did you approach solving it and what did you learn?',
+      keywords: ['situation', 'task', 'action', 'result', 'root cause', 'learned', 'team', 'testing'],
+      ideal: 'Use the STAR method (Situation, Task, Action, Result): clearly state the problem, your specific debugging/ownership steps, measurable outcome (e.g. reduced errors or improved speed), and one lasting engineering habit you adopted.'
+    },
+    {
+      role: 'All', type: 'HR', diff: 'Medium',
+      q: 'How do you handle conflicting priorities or tight deadlines when working with teammates?',
+      keywords: ['communicate', 'prioritize', 'impact', 'trade-off', 'stakeholder', 'transparent', 'plan'],
+      ideal: 'Clarify business impact and deadlines early, break work into MVP vs nice-to-have scope, communicate trade-offs transparently with stakeholders, and align on a realistic milestone plan.'
+    }
+  ];
+
+  function buildInterviewSet(role, type, diff, count, skills) {
+    const skillList = Array.from(skills);
+    let pool = INTERVIEW_BANK.filter(item => {
+      const roleMatch = item.role === role || item.role === 'All';
+      const typeMatch = type === 'Mixed' || item.type === type;
+      return roleMatch && typeMatch;
+    });
+    if (pool.length < count) {
+      const extra = INTERVIEW_BANK.filter(item => !pool.includes(item));
+      pool = pool.concat(extra);
+    }
+
+    // Add tailored role/skill question if needed
+    const customQ = {
+      role,
+      type: type === 'Mixed' ? 'Technical' : type,
+      diff,
+      q: `As a ${role} working with ${skillList.join(', ') || 'core fundamentals'}, how would you design a scalable, maintainable solution and ensure code quality?`,
+      keywords: ['modular', 'test', 'scale', 'complexity', 'error', 'clean', 'security', 'performance'],
+      ideal: `Explain modular architecture, input validation, error handling, automated unit/integration tests, time/space complexity awareness, and observability for ${role} systems.`
+    };
+
+    const ordered = [customQ, ...pool];
+    return ordered.slice(0, count);
+  }
+
+  function evaluateAnswer(question, userText) {
+    const text = (userText || '').trim();
+    const lower = text.toLowerCase();
+    const words = text ? text.split(/\s+/).length : 0;
+
+    const matched = question.keywords.filter(k => lower.includes(k));
+    const missing = question.keywords.filter(k => !lower.includes(k));
+
+    const keywordScore = Math.round((matched.length / Math.max(1, question.keywords.length)) * 55);
+    const depthScore = Math.min(30, Math.round((words / 45) * 30));
+    const structureBonus = (text.includes('\n') || text.includes('1') || text.includes('because') || text.includes('example')) ? 15 : (words >= 15 ? 8 : 0);
+
+    const overall = Math.min(98, Math.max(12, keywordScore + depthScore + structureBonus));
+    const relevance = Math.min(100, Math.max(20, keywordScore + 35));
+    const completeness = Math.min(100, Math.max(15, depthScore * 3));
+    const clarity = Math.min(100, Math.max(25, words >= 20 ? 82 + (structureBonus > 10 ? 12 : 0) : 45));
+
+    let feedback = 'Good start! Try structuring your answer with concrete examples and trade-offs.';
+    if (overall >= 80) feedback = 'Strong, well-structured answer covering key technical concepts clearly.';
+    else if (overall >= 55) feedback = 'Solid foundation. Adding a few more specific terms and edge-case details will make this stand out.';
+    else if (words < 12) feedback = 'Too brief — interviewers look for clear reasoning, examples, and complexity/trade-off details.';
+
+    return { overall, relevance, completeness, clarity, matched, missing, feedback };
+  }
+
+  // ---------------- Navigation & Profile ----------------
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const sections = {
+    quiz: document.getElementById('tab-quiz'),
+    interview: document.getElementById('tab-interview'),
+    history: document.getElementById('tab-history')
+  };
+
+  function switchTab(name) {
+    tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    Object.entries(sections).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
+    if (name === 'history') renderHistory();
+  }
+  tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function syncProfileUI() {
+    document.getElementById('profileChipName').textContent = state.profile.name || 'Guest';
+    document.getElementById('profName').value = state.profile.name || '';
+    document.getElementById('profEdu').value = state.profile.edu || '';
+    document.getElementById('profRole').value = state.profile.role || 'Python Developer';
+    document.getElementById('ivRole').value = state.profile.role || 'Python Developer';
+    updateInterviewHint();
+  }
+
+  const profileModal = document.getElementById('profileModal');
+  document.getElementById('openProfileBtn').addEventListener('click', () => profileModal.classList.add('open'));
+  document.getElementById('closeProfileBtn').addEventListener('click', () => profileModal.classList.remove('open'));
+  document.getElementById('saveProfileBtn').addEventListener('click', () => {
+    state.profile = {
+      name: document.getElementById('profName').value.trim() || 'Guest',
+      edu: document.getElementById('profEdu').value.trim() || 'Student',
+      role: document.getElementById('profRole').value
+    };
+    store.set('aips_profile', state.profile);
+    syncProfileUI();
+    profileModal.classList.remove('open');
+    showToast('Profile saved!');
+  });
+
+  // ---------------- Quick Quiz Controls ----------------
+  document.querySelectorAll('[data-qcount]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-qcount]').forEach(x => x.classList.remove('on'));
+      btn.classList.add('on');
+      state.quiz.count = Number(btn.dataset.qcount);
+    });
+  });
+
+  document.querySelectorAll('[data-qdiff]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-qdiff]').forEach(x => x.classList.remove('on'));
+      btn.classList.add('on');
+      state.quiz.diff = btn.dataset.qdiff;
+    });
+  });
+
+  document.querySelectorAll('[data-qtimer]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-qtimer]').forEach(x => x.classList.remove('on'));
+      btn.classList.add('on');
+      state.quiz.timerSec = Number(btn.dataset.qtimer);
+    });
+  });
+
+  document.querySelectorAll('#quizChips .chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      document.getElementById('topic').value = ch.dataset.topic;
+      startQuiz();
+    });
+  });
+
+  document.getElementById('topic').addEventListener('keydown', e => {
+    if (e.key === 'Enter') startQuiz();
+  });
+  document.getElementById('generateQuizBtn').addEventListener('click', startQuiz);
+
+  function stopQuizTimer() {
+    if (state.quiz.timerId) {
+      clearInterval(state.quiz.timerId);
+      state.quiz.timerId = null;
+    }
+  }
+
+  function startQuiz() {
+    stopQuizTimer();
+    const topic = document.getElementById('topic').value.trim() || 'Python';
+    document.getElementById('topic').value = topic;
+    state.quiz.topic = topic;
+    state.quiz.questions = generateQuizQuestions(topic, state.quiz.count, state.quiz.diff);
+    state.quiz.idx = 0;
+    state.quiz.score = 0;
+    state.quiz.totalElapsed = 0;
+    document.getElementById('quizStatus').textContent = '';
+    renderQuizQuestion();
+  }
+
+  function renderQuizQuestion() {
+    stopQuizTimer();
+    const qz = state.quiz;
+    const stage = document.getElementById('quizStage');
+    if (qz.idx >= qz.questions.length) {
+      renderQuizSummary();
+      return;
+    }
+
+    const item = qz.questions[qz.idx];
+    qz.answered = false;
+    qz.timeLeft = qz.timerSec;
+    const pct = Math.round((qz.idx / qz.questions.length) * 100);
+    const keys = ['A', 'B', 'C', 'D'];
+
+    stage.innerHTML = `
+      <div class="hud">
+        <div class="hud-badges">
+          <span class="badge teal">Question ${qz.idx + 1} / ${qz.questions.length}</span>
+          <span class="badge violet">${item.d}</span>
+          <span class="badge">Score: ${qz.score}</span>
+        </div>
+        ${qz.timerSec > 0 ? `<span class="badge warn" id="quizTimerBadge">⏱ ${qz.timeLeft}s</span>` : ''}
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+      <div class="q-card">
+        <p class="q-title">${escapeHtml(item.q)}</p>
+        <div id="quizOptions">
+          ${item.opts.map((opt, i) => `
+            <button class="opt" type="button" data-opt="${i}">
+              <span class="opt-key">${keys[i]}</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="quizExplain" class="hidden"></div>
+        <div class="actions-row hidden" id="quizNextRow">
+          <span class="lbl">Review explanation above</span>
+          <button class="btn-primary" id="quizNextBtn" type="button">
+            ${qz.idx + 1 === qz.questions.length ? 'See Final Score 🏆' : 'Next Question →'}
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.querySelectorAll('#quizOptions .opt').forEach(btn => {
+      btn.addEventListener('click', () => handleQuizAnswer(Number(btn.dataset.opt)));
+    });
+    document.getElementById('quizNextBtn').addEventListener('click', () => {
+      qz.idx += 1;
+      renderQuizQuestion();
+    });
+
+    if (qz.timerSec > 0) {
+      const startedAt = Date.now();
+      state.quiz.timerId = setInterval(() => {
+        qz.timeLeft -= 1;
+        const badge = document.getElementById('quizTimerBadge');
+        if (badge) {
+          badge.textContent = `⏱ ${Math.max(0, qz.timeLeft)}s`;
+          if (qz.timeLeft <= 7) badge.className = 'badge danger';
+        }
+        if (qz.timeLeft <= 0) {
+          stopQuizTimer();
+          qz.totalElapsed += Math.round((Date.now() - startedAt) / 1000);
+          handleQuizAnswer(-1);
+        }
+      }, 1000);
+    }
+  }
+
+  function handleQuizAnswer(chosen) {
+    if (state.quiz.answered) return;
+    state.quiz.answered = true;
+    stopQuizTimer();
+
+    const item = state.quiz.questions[state.quiz.idx];
+    const btns = document.querySelectorAll('#quizOptions .opt');
+    btns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === item.ans) b.classList.add('correct');
+      else if (i === chosen) b.classList.add('wrong');
+    });
+
+    if (chosen === item.ans) state.quiz.score += 1;
+
+    const exp = document.getElementById('quizExplain');
+    exp.className = 'explain-box';
+    exp.innerHTML = `<strong>${chosen === item.ans ? '✅ Correct!' : chosen === -1 ? '⏱ Time Up!' : '❌ Not quite.'}</strong> ${escapeHtml(item.exp)}`;
+    document.getElementById('quizNextRow').classList.remove('hidden');
+  }
+
+  function renderQuizSummary() {
+    const qz = state.quiz;
+    const total = qz.questions.length;
+    const pct = Math.round((qz.score / Math.max(1, total)) * 100);
+
+    saveHistoryEntry({
+      kind: 'quiz',
+      title: `${qz.topic} Quiz`,
+      subtitle: `${qz.diff} • ${total} questions`,
+      score: pct,
+      date: new Date().toLocaleDateString()
+    });
+
+    document.getElementById('quizStage').innerHTML = `
+      <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+      <div class="q-card" style="text-align:center">
+        <h2 style="margin:0 0 6px">🏆 Quiz Complete!</h2>
+        <p class="sub" style="margin-bottom:14px">Topic: <strong>${escapeHtml(qz.topic)}</strong> (${qz.diff})</p>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-val">${qz.score}/${total}</div><div class="kpi-lbl">Correct Answers</div></div>
+          <div class="kpi"><div class="kpi-val">${pct}%</div><div class="kpi-lbl">Accuracy</div></div>
+          <div class="kpi"><div class="kpi-val">${pct >= 80 ? 'A+' : pct >= 60 ? 'B' : 'Practice'}</div><div class="kpi-lbl">Grade</div></div>
+        </div>
+        <div class="actions-row" style="justify-content:center;margin-top:18px">
+          <button class="btn-primary" id="retryQuizBtn" type="button">Retry Quiz 🔄</button>
+          <button class="btn-ghost" id="switchToIvBtn" type="button">Try Mock Interview 🎤</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('retryQuizBtn').addEventListener('click', startQuiz);
+    document.getElementById('switchToIvBtn').addEventListener('click', () => switchTab('interview'));
+  }
+
+  // ---------------- Interview Prep Controls ----------------
+  function updateInterviewHint() {
+    const role = document.getElementById('ivRole').value;
+    const type = document.getElementById('ivType').value;
+    document.getElementById('ivSummaryHint').textContent = `Ready: ${role} • ${type} • ${state.interview.count} questions`;
+  }
+
+  ['ivRole', 'ivType', 'ivExp', 'ivLang'].forEach(id => {
+    document.getElementById(id).addEventListener('change', updateInterviewHint);
+  });
+
+  document.querySelectorAll('[data-skill]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sk = btn.dataset.skill;
+      if (state.interview.skills.has(sk)) {
+        if (state.interview.skills.size > 1) {
+          state.interview.skills.delete(sk);
+          btn.classList.remove('on');
+        }
+      } else {
+        state.interview.skills.add(sk);
+        btn.classList.add('on');
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-idiff]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-idiff]').forEach(x => x.classList.remove('on'));
+      btn.classList.add('on');
+      state.interview.diff = btn.dataset.idiff;
+    });
+  });
+
+  document.querySelectorAll('[data-icount]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-icount]').forEach(x => x.classList.remove('on'));
+      btn.classList.add('on');
+      state.interview.count = Number(btn.dataset.icount);
+      updateInterviewHint();
+    });
+  });
+
+  document.getElementById('startInterviewBtn').addEventListener('click', () => {
+    const role = document.getElementById('ivRole').value;
+    const type = document.getElementById('ivType').value;
+    const lang = document.getElementById('ivLang').value;
+    state.interview.role = role;
+    state.interview.type = type;
+    state.interview.lang = lang;
+    state.interview.questions = buildInterviewSet(role, type, state.interview.diff, state.interview.count, state.interview.skills);
+    state.interview.idx = 0;
+    state.interview.results = [];
+    document.getElementById('interviewSetup').classList.add('hidden');
+    document.getElementById('interviewStage').classList.remove('hidden');
+    renderInterviewQuestion();
+  });
+
+  function renderInterviewQuestion() {
+    const iv = state.interview;
+    const stage = document.getElementById('interviewStage');
+    if (iv.idx >= iv.questions.length) {
+      renderInterviewReport();
+      return;
+    }
+
+    const q = iv.questions[iv.idx];
+    const pct = Math.round((iv.idx / iv.questions.length) * 100);
+    iv.currentEval = null;
+
+    stage.innerHTML = `
+      <div class="hud">
+        <div class="hud-badges">
+          <span class="badge teal">Question ${iv.idx + 1} / ${iv.questions.length}</span>
+          <span class="badge violet">${escapeHtml(q.type)}</span>
+          <span class="badge">${escapeHtml(q.diff)}</span>
+        </div>
+        <button class="btn-ghost" id="exitInterviewBtn" type="button" style="padding:5px 12px;font-size:.8rem">Exit Setup</button>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+      <div class="q-card">
+        <p class="q-title">${escapeHtml(q.q)}</p>
+        ${q.problem ? `<div class="code-problem"><strong>Problem Spec (${escapeHtml(iv.lang)}):</strong><pre>${escapeHtml(q.problem)}</pre></div>` : ''}
+        <div class="field">
+          <label for="ivAnswerInput">${q.type === 'Coding' ? `Your Approach &amp; ${escapeHtml(iv.lang)} Solution` : 'Your Answer (Aim for clear structure &amp; key points)'}</label>
+          <textarea id="ivAnswerInput" class="${q.type === 'Coding' ? 'code-area' : ''}" placeholder="Type your response here..."></textarea>
+        </div>
+
+        <div class="actions-row">
+          <span class="lbl" id="ivWordCount">0 words</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-ghost" id="ivSkipBtn" type="button">Skip</button>
+            <button class="btn-primary" id="ivEvalBtn" type="button">Evaluate Answer ✨</button>
+          </div>
+        </div>
+
+        <div id="ivEvalBox" class="hidden"></div>
+      </div>
+    `;
+
+    const textarea = document.getElementById('ivAnswerInput');
+    textarea.addEventListener('input', () => {
+      const words = textarea.value.trim() ? textarea.value.trim().split(/\s+/).length : 0;
+      document.getElementById('ivWordCount').textContent = `${words} words`;
+    });
+
+    document.getElementById('exitInterviewBtn').addEventListener('click', () => {
+      document.getElementById('interviewStage').classList.add('hidden');
+      document.getElementById('interviewSetup').classList.remove('hidden');
+    });
+
+    document.getElementById('ivSkipBtn').addEventListener('click', () => {
+      iv.results.push({ type: q.type, overall: 0, relevance: 0, completeness: 0, clarity: 0, missed: q.keywords });
+      iv.idx += 1;
+      renderInterviewQuestion();
+    });
+
+    document.getElementById('ivEvalBtn').addEventListener('click', () => {
+      const ans = textarea.value.trim();
+      if (!ans) {
+        showToast('Please write an answer before evaluating.');
+        return;
+      }
+      const ev = evaluateAnswer(q, ans);
+      iv.currentEval = ev;
+      const box = document.getElementById('ivEvalBox');
+      box.className = 'eval-card';
+      box.innerHTML = `
+        <div class="kpi-grid" style="margin-top:0">
+          <div class="kpi"><div class="kpi-val">${ev.overall}%</div><div class="kpi-lbl">Overall Score</div></div>
+          <div class="kpi"><div class="kpi-val">${ev.relevance}%</div><div class="kpi-lbl">Relevance</div></div>
+          <div class="kpi"><div class="kpi-val">${ev.completeness}%</div><div class="kpi-lbl">Completeness</div></div>
+          <div class="kpi"><div class="kpi-val">${ev.clarity}%</div><div class="kpi-lbl">Clarity</div></div>
+        </div>
+        <p style="margin:6px 0 10px;font-size:.92rem"><strong>Feedback:</strong> ${escapeHtml(ev.feedback)}</p>
+        ${ev.matched.length ? `<div class="lbl">Key Concepts Covered:</div><div class="tag-list">${ev.matched.map(k => `<span class="tag-ok">✓ ${escapeHtml(k)}</span>`).join('')}</div>` : ''}
+        ${ev.missing.length ? `<div class="lbl" style="margin-top:10px">Suggested Concepts to Add:</div><div class="tag-list">${ev.missing.slice(0, 5).map(k => `<span class="tag-miss">+ ${escapeHtml(k)}</span>`).join('')}</div>` : ''}
+        <div class="explain-box" style="margin-top:12px">
+          <strong>Ideal Answer:</strong> ${escapeHtml(q.ideal)}
+        </div>
+        <div class="actions-row">
+          <span></span>
+          <button class="btn-primary" id="ivNextBtn" type="button">
+            ${iv.idx + 1 === iv.questions.length ? 'View Performance Report 📊' : 'Next Question →'}
+          </button>
+        </div>
+      `;
+      document.getElementById('ivEvalBtn').disabled = true;
+      document.getElementById('ivSkipBtn').classList.add('hidden');
+      document.getElementById('ivNextBtn').addEventListener('click', () => {
+        iv.results.push({ type: q.type, ...ev });
+        iv.idx += 1;
+        renderInterviewQuestion();
+      });
+    });
+  }
+
+  function renderInterviewReport() {
+    const iv = state.interview;
+    const res = iv.results;
+    const avg = arr => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 0;
+
+    const overall = avg(res.map(r => r.overall));
+    const tech = avg(res.filter(r => r.type === 'Technical' || r.type === 'Scenario').map(r => r.overall));
+    const hr = avg(res.filter(r => r.type === 'HR').map(r => r.overall));
+    const coding = avg(res.filter(r => r.type === 'Coding').map(r => r.overall));
+
+    saveHistoryEntry({
+      kind: 'interview',
+      title: `${iv.role} (${iv.type})`,
+      subtitle: `${iv.diff} • ${res.length} questions`,
+      score: overall,
+      date: new Date().toLocaleDateString()
+    });
+
+    const strongAreas = [];
+    const weakAreas = [];
+    if (tech >= 65) strongAreas.push('Technical Concepts'); else if (tech > 0) weakAreas.push('Technical Depth');
+    if (coding >= 65) strongAreas.push('Coding & Complexity'); else if (coding > 0) weakAreas.push('Algorithmic Explanations');
+    if (hr >= 65) strongAreas.push('Communication (STAR)'); else if (hr > 0) weakAreas.push('Structured HR Storytelling');
+    if (!strongAreas.length) strongAreas.push('Consistency & Practice Habit');
+    if (!weakAreas.length) weakAreas.push('Edge-case & Scale Trade-offs');
+
+    document.getElementById('interviewStage').innerHTML = `
+      <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+      <div class="q-card">
+        <h2 style="margin:0 0 6px;text-align:center">📈 Interview Performance Report</h2>
+        <p class="sub" style="margin-bottom:14px">${escapeHtml(state.profile.name)} • ${escapeHtml(iv.role)} (${escapeHtml(iv.diff)})</p>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-val">${overall}%</div><div class="kpi-lbl">Overall Score</div></div>
+          <div class="kpi"><div class="kpi-val">${tech || '—'}%</div><div class="kpi-lbl">Technical</div></div>
+          <div class="kpi"><div class="kpi-val">${coding || '—'}%</div><div class="kpi-lbl">Problem Solving</div></div>
+          <div class="kpi"><div class="kpi-val">${hr || '—'}%</div><div class="kpi-lbl">HR / Clarity</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="explain-box" style="margin-top:0">
+            <strong>💪 Strong Areas</strong>
+            <div class="tag-list">${strongAreas.map(s => `<span class="tag-ok">${escapeHtml(s)}</span>`).join('')}</div>
+          </div>
+          <div class="eval-card" style="margin-top:0">
+            <strong>🎯 Focus Next</strong>
+            <div class="tag-list">${weakAreas.map(w => `<span class="tag-miss">${escapeHtml(w)}</span>`).join('')}</div>
+          </div>
+        </div>
+        <div class="actions-row" style="justify-content:center;margin-top:18px">
+          <button class="btn-primary" id="newIvBtn" type="button">New Mock Interview 🔄</button>
+          <button class="btn-ghost" id="viewHistBtn" type="button">View History 📊</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('newIvBtn').addEventListener('click', () => {
+      document.getElementById('interviewStage').classList.add('hidden');
+      document.getElementById('interviewSetup').classList.remove('hidden');
+    });
+    document.getElementById('viewHistBtn').addEventListener('click', () => switchTab('history'));
+  }
+
+  // ---------------- History & Analytics ----------------
+  function saveHistoryEntry(entry) {
+    state.history.unshift(entry);
+    if (state.history.length > 30) state.history = state.history.slice(0, 30);
+    store.set('aips_history', state.history);
+  }
+
+  document.querySelectorAll('[data-hfilter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-hfilter]').forEach(x => x.classList.remove('on'));
+      btn.classList.add('on');
+      state.historyFilter = btn.dataset.hfilter;
+      renderHistory();
+    });
+  });
+
+  const confirmModal = document.getElementById('confirmModal');
+  document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+    if (!state.history.length) return showToast('History is already empty.');
+    confirmModal.classList.add('open');
+  });
+  document.getElementById('cancelClearBtn').addEventListener('click', () => confirmModal.classList.remove('open'));
+  document.getElementById('confirmClearBtn').addEventListener('click', () => {
+    state.history = [];
+    store.set('aips_history', []);
+    confirmModal.classList.remove('open');
+    renderHistory();
+    showToast('History cleared');
+  });
+
+  function renderHistory() {
+    const items = state.history.filter(x => state.historyFilter === 'all' || x.kind === state.historyFilter);
+    const avg = state.history.length ? Math.round(state.history.reduce((a, b) => a + b.score, 0) / state.history.length) : 0;
+    const best = state.history.length ? Math.max(...state.history.map(x => x.score)) : 0;
+
+    document.getElementById('historyKpis').innerHTML = `
+      <div class="kpi"><div class="kpi-val">${state.history.length}</div><div class="kpi-lbl">Total Sessions</div></div>
+      <div class="kpi"><div class="kpi-val">${avg}%</div><div class="kpi-lbl">Average Score</div></div>
+      <div class="kpi"><div class="kpi-val">${best}%</div><div class="kpi-lbl">Best Score</div></div>
+    `;
+
+    const list = document.getElementById('historyList');
+    if (!items.length) {
+      list.innerHTML = `<div class="q-card" style="text-align:center;color:var(--mut)">No sessions recorded yet. Complete a Quick Quiz or Mock Interview to see your progress here!</div>`;
+      return;
+    }
+
+    list.innerHTML = items.map(item => `
+      <div class="hist-item">
+        <div>
+          <strong>${item.kind === 'quiz' ? '✨' : '🎤'} ${escapeHtml(item.title)}</strong>
+          <div class="hist-meta">${escapeHtml(item.subtitle)} • ${escapeHtml(item.date)}</div>
+        </div>
+        <span class="badge ${item.score >= 75 ? 'teal' : item.score >= 50 ? 'violet' : 'warn'}">${item.score}%</span>
+      </div>
+    `).join('');
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // Init
+  syncProfileUI();
+  renderHistory();
+})();
+</script>
+</body>
+</html>
